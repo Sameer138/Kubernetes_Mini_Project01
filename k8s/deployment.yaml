@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secure-deployment
+  namespace: mini-project
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: secure-apps
+  template:
+    metadata:
+      labels:
+        app: secure-apps
+    spec:
+      containers:
+        - name: container-one
+          image: secure-notes:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          volumeMounts:
+            - name: secure-notes-volume
+              mountPath: /data
+          envFrom:
+            - configMapRef:
+                name: secure-configs
+            - secretRef:
+                name: notes-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+      volumes:
+        - name: secure-notes-volume
+          persistentVolumeClaim:
+            claimName: secure-pvc

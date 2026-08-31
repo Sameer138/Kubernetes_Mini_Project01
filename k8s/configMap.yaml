@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: secure-configs
+  namespace: mini-project
+data:
+  APP_NAME: Secure Notes
+  APP_ENV: dev
+  DATA_DIR: /data
+  
